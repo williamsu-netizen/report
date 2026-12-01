@@ -4,8 +4,26 @@ const EMPTY_EFFECTIVE_RULES = { "周明瑝": { start: "2025-W09", end: "2025-W35
 const EMPTY_CLOUD_STORE = { rows: [], weeks: {}, months: {}, years: {}, detailByWeek: {} };
 const EMPTY_PREVIEW_META = { mode: "none", title: "尚未載入資料", weekKeys: [], monthKeys: [], yearKeys: [], sourceCount: 0, recordCountBeforeDedupe: 0, recordCountAfterDedupe: 0 };
 const EMPTY_EVENT_LIST = [];
-const APP_VERSION = "v42.8.3｜取代雙重確認版";
+const APP_VERSION = "v42.8.22｜第三輪審查修正版";
 const VERSION_HISTORY = [
+    { version: "v42.8.22-review3-fixes", date: "2026-12-02", title: "第三輪審查修正版", changes: ["由 V42.8.21 另存新檔，未覆蓋舊版；依第三輪 Codex＋agy 審查修正", "雲端存檔（cloud.js）：存檔途中登出、換帳號或重新載入，會在每次寫入前中止，不再把舊存檔寫完；載入途中換帳號會取消這次載入；刪除舊切塊改到目錄更新之後（斷線不再讓目錄指向已刪掉的月份）；摘要、參數、月份名稱的防呆", "趨勢匯出：人員分頁的「接聽數平均、時數平均」，同一週或同一年內換班的客服先把同一期加總再平均（以前被稀釋）；異常數字（NaN、空字串）當成沒有資料；匯出視窗的期數與實際匯出一致，說明文字改成「每期」並與實際算法一致", "有效期間輸入：沒有第 53 週的年份不能輸入 W53；刪除不會再執行的舊匯出程式約 160 行", "沒有做：兩人同時存檔的版本比對（需要改存檔設計）；覆蓋既有月份切塊仍是原地覆蓋"] },
+    { version: "v42.8.21-team-always-whole-shift", date: "2026-12-01", title: "班別算當期全班版", changes: ["由 V42.8.20 另存新檔，未覆蓋舊版", "依使用者指定：趨勢匯出的「班別」百分比永遠算「當期全班」有接電話的人——整個月沒接電話（例如請假）的人不算；離職客服在有效期間內的通話自動納入；不再因為勾選人員而只算勾選的人", "「人員」勾選只決定人員分頁列出誰，不影響班別數字；人員清單仍列出所有接過電話的人（含離職的人）；沒人回答問卷的人，滿意度、調查率都算 0%（V42.8.19）維持", "接聽數、發話時數仍是全班加總；雲端程式沒有改"] },
+    { version: "v42.8.20-export-agents-include-departed", date: "2026-12-01", title: "匯出人員含離職版", changes: ["由 V42.8.19 另存新檔，未覆蓋舊版", "趨勢匯出視窗的人員清單，改成列出資料裡所有接過電話的人（含已離職、換班的人）。以前沿用趨勢頁面的清單，只列最新一期還在有效期間內的人，離職的人選不到，勾了人員時班別平均又只計入勾選的人，離職的人就被漏掉、班別不準", "人員區的「全選」會涵蓋所有人；匯出視窗的說明與摘要提醒：勾人員時班別只計入勾選的人，並顯示「班別平均只計入勾選的 N 位（清單共 M 位）」", "某個人在所選區間沒有資料，匯出時不會有他的列、也不會算進班別；匯出的算法、雲端程式都沒有改"] },
+    { version: "v42.8.19-no-answer-counts-as-zero", date: "2026-12-01", title: "沒人回答問卷也算0%版", changes: ["由 V42.8.18 另存新檔，未覆蓋舊版", "趨勢匯出：有接電話、但客人都沒回答問卷的人，調查率是 0%（本來就照算），滿意度（人員、問題）也改成 0% 一起計入——使用者指定「人員滿意、問題滿意也是同樣的規則」。班別平均會把這種人算進分母，班別滿意度因此會比以前低", "人員分頁裡這種人的滿意度也顯示 0%（不再空白），所以班別分頁一定等於人員分頁勾選者的平均；人員+問題滿意度平均照同一規則", "只改匯出；趨勢頁面的圖表仍是沒人回答就留空；沒有接電話的人仍然不算；接聽數、時數、雲端程式都沒有改"] },
+    { version: "v42.8.18-team-average-selected-with-data", date: "2026-12-01", title: "班別平均只算有數據的人版", changes: ["以使用者指定的「只計算有數據的人」那一份（原 V42.8.16 支援檔被直接修改過的內容）為準，另存為新版本，未覆蓋舊版", "趨勢匯出「班別」分頁：滿意度、調查率只平均當期有該項數據的人；一起匯出人員時，只計入勾選的人（兩個分頁的人一致、對得上）；只匯出班別時，使用全班有該項數據的人", "調查率 0%（有接電話、沒人回答問卷）仍是有效數字，照算；「人員+問題…平均」只計入兩題都有數據的人，且每個人先 (Q1+Q2)÷2 再平均", "接聽數、發話時數仍是全班加總（不受勾選人員影響）；雲端程式沒有改動"] },
+    { version: "v42.8.16-trend-export-single-sheet", date: "2026-12-01", title: "趨勢匯出單勾也分頁版", changes: ["由 V42.8.15 另存新檔，未覆蓋舊版", "趨勢匯出：只勾「班別整體」時，Excel 是一個「班別」分頁（欄位：班別、月份、指標、平均欄）；只勾「人員」時，是一個「人員」分頁（欄位：人員、班別、月份、指標、平均欄）；兩個都勾就兩個分頁都有。不再有舊的「一個班別一個區塊」版面", "匯出檔名改為「趨勢分析匯出」；匯出視窗的說明文字、摘要同步更新；數字算法與雲端程式都沒有改"] },
+    { version: "v42.8.15-trend-export-two-sheets", date: "2026-12-01", title: "趨勢匯出分頁版", changes: ["由 V42.8.14 另存新檔，未覆蓋舊版", "趨勢匯出：「班別整體」和「人員」兩個都勾時，Excel 分成兩個分頁——「人員」分頁（欄位：人員、班別、月份、勾選的指標、平均欄；每位客服每個月一列）和「班別」分頁（欄位：班別、月份、勾選的指標、平均欄；每個班別每個月一列）", "只勾其中一個時，仍是原本「一個班別一個區塊」的版面（沒有動）；數字算法不變（班別百分比＝組員自己的百分比直接平均，接聽數、時數＝加總）", "匯出視窗的說明文字同步更新；cloud.js 沒有改動"] },
+    { version: "v42.8.14-cloud-review-hardening", date: "2026-12-01", title: "雲端讀取複審補強版", changes: ["由 V42.8.13 另存新檔，未覆蓋舊版", "依第二輪 Codex＋agy 複審補強 cloud.js：目錄文件存在但月份清單缺失、不是物件時，不再讀成 0 筆，改為報錯並維持存檔鎖", "存檔鎖加世代：較舊的載入（例如登出時還沒讀完的那一次、重疊的兩次載入）不能再解鎖；登入狀態改變（含別的分頁登出）會立刻鎖住存檔", "每個月的目錄必須同時有切塊數、內容指紋、筆數；每一筆資料必須是物件；目錄比對不受欄位順序影響；月份名稱為特殊字、attempts 傳入不合理數字都不會出錯", "載入失敗訊息分類更準：讀取期間目錄一直變動歸類為「讀取中變動」，並附上最後一次檢查發現的問題", "其他功能（趨勢匯出、班別平均、跳出保護）都沒有改"] },
+    { version: "v42.8.13-cloud-fingerprint-lock", date: "2026-12-01", title: "雲端讀取指紋與存檔鎖版", changes: ["由 V42.8.12 另存新檔，未覆蓋舊版", "依 Codex＋agy 雙審補強雲端讀取檢查：新增內容指紋（hash）核對，筆數相同但內容被換掉也會被發現；切塊內容不是清單、目錄格式不對（沒有切塊數）、目錄文件不見但資料還在，都會報錯", "新增存檔鎖：雲端資料還沒成功載入、載入發現不完整、或已登出時，cloud.js 自己就拒絕存檔，不再只靠畫面擋", "讀完切塊會再讀一次目錄，中間有人存檔就重讀（最多 3 次）；驗證通過才採用這份目錄", "其他功能（趨勢匯出、班別平均、跳出保護）都沒有改"] },
+    { version: "v42.8.12-cloud-integrity", date: "2026-12-01", title: "雲端讀取完整性檢查版", changes: ["由 V42.8.11 另存新檔，未覆蓋舊版", "修正：從雲端讀電話資料時，如果某個月缺了切塊、或實際筆數和目錄記的不一樣，以前會悄悄少算；現在會停下來顯示錯誤並列出有問題的月份", "資料不完整時不載入、不允許後續存檔，避免用殘缺資料覆蓋雲端", "其他功能（趨勢匯出、班別平均、跳出保護）都沒有改"] },
+    { version: "v42.8.11-trend-export-shift-average", date: "2026-11-30", title: "趨勢匯出班別平均版", changes: ["由 V42.8.10 另存新檔，未覆蓋舊版", "「全班」那一列的滿意度、調查率，改成跟使用者自己的報表一樣：這個班別每位客服自己的百分比直接平均（Excel 的 AVERAGE），每個人份量一樣", "接聽數、發話時數仍是這個班別所有人的總和", "原本（V42.8.7～V42.8.10）是整個班別客人合起來算，與使用者報表對不起來，已改掉；人員那幾列、換班修正、跳出保護都沒有改"] },
+    { version: "v42.8.10-anti-framing", date: "2026-11-30", title: "趨勢匯出跳出保護版", changes: ["由 V42.8.9 另存新檔，未覆蓋舊版", "新增防嵌入保護：網頁被別人的頁面用 iframe 嵌入時，會嘗試跳出到最上層，跳不出去就維持空白（先藏起來、確認是最上層視窗才顯示）", "拿掉寫在 meta 裡、瀏覽器會忽略的 frame-ancestors 設定（原本只會在主控台出現警告，沒有任何保護效果）", "這不是正式的標頭保護，正式做法需要主機回傳 HTTP 標頭；其他功能、登入、雲端同步都沒有改"] },
+    { version: "v42.8.9-trend-export-shift-change-fix", date: "2026-11-30", title: "趨勢匯出換班修正版", changes: ["由 V42.8.8 另存新檔，未覆蓋舊版", "修正：用「週」或「年」匯出時，同一期內中途換班的客服，電話原本會整期算給最後一個班別；現在依每一通電話自己的班別分開統計，換班前的電話算原本的班別、換班後的算新班別", "用「月」匯出不受影響（班別本來就是照月份）", "只改匯出；趨勢分析頁面的圖表與表格、登入、雲端同步都沒有改"] },
+    { version: "v42.8.8-trend-export-shift-person", date: "2026-11-30", title: "趨勢匯出班別人員版", changes: ["由 V42.8.7 另存新檔，未覆蓋舊版", "趨勢分析匯出視窗：「班別整體」和「人員」兩個都可以自己勾選，可以只要班別、只要人員，或兩個一起", "Excel 一個班別一個區塊、每個月一列；勾了人員就多一欄「人員」，每個月先列「全班」，再列各位客服（放在他那一期所屬的班別區塊）", "8 個指標與平均欄照舊可自選；移除「依班別／依人員」二選一與「加一欄班別」", "其他版面、登入、雲端同步都沒有改"] },
+    { version: "v42.8.7-trend-export-shift-blocks", date: "2026-11-30", title: "趨勢匯出班別區塊版", changes: ["由 V42.8.6 另存新檔，未覆蓋舊版", "趨勢分析匯出視窗新增「匯出方式」：依班別（預設）／依人員（原本的每人每月一列）", "依班別：版面照使用者給的範例圖——每個班別一個區塊，第一列班別名稱、第二列欄位名稱、下面每個月一列，不列人名", "班別整體數字＝該班別所有客服合計：滿意度、調查率用通話數加權；接聽數、時數是總和", "其他版面、登入、雲端同步都沒有改"] },
+    { version: "v42.8.6-trend-export-shift", date: "2026-11-30", title: "趨勢匯出班別版", changes: ["由 V42.8.5 另存新檔，未覆蓋舊版", "趨勢分析匯出視窗新增「② 班別」：可勾選早班／中班／晚班／未設定，只匯出勾選的班別", "匯出的 Excel 多一欄「班別」（可取消勾選），每一列是一位客服在一個月（或週、年）的分數，列依 班別→人員→期間 排序", "班別是這個人「那一期」的班別（照班表設定）；接聽數、時數的平均只算有匯出的期間", "其他版面、登入、雲端同步都沒有改"] },
+    { version: "v42.8.5-trend-export-avg", date: "2026-11-25", title: "趨勢匯出平均欄版", changes: ["由 V42.8.4 另存新檔，未覆蓋舊版", "趨勢分析匯出視窗新增「④ 平均欄」：每個平均欄都由你勾選要不要匯出", "新增接聽數、GT+儲值／滿貫／金好運發話時數的平均欄＝這個人在所選期間內每一期的平均（同一個人每一列顯示同一個數字）", "原本的「人員+問題滿意度平均」「人員+問題調查率平均」也改成可勾選", "匯出的其他版面、登入、雲端同步都沒有改"] },
+    { version: "v42.8.4-cloud-trend-export", date: "2026-11-25", title: "趨勢匯出雲端版", changes: ["由 V42.8.3 另存新檔，未覆蓋舊版（雲端 Firebase 版，可放 GitHub）", "趨勢分析頁右上角新增「匯出 Excel（可勾選條件）」：勾選人員、時間區間（週／月／年＋起訖）、指標（8 個）", "匯出版面：一列是一位客服在一個期間；同時勾選 Q1、Q2 滿意度時最後加「人員+問題滿意度平均」，同時勾選兩個調查率時加「人員+問題調查率平均」", "時數以小時為單位、百分比存成 Excel 百分比，標題列可篩選；雲端、登入、同步功能沒有改"] },
     { version: "v42.8.3-cloud", date: "2026-10-27", title: "取代雙重確認版", changes: ["由 V42.8.2 另存新檔，未覆蓋舊版", "匯入預覽的紅色「取代目前資料」按鈕，有舊資料時要確認兩次才會執行", "第一次確認：列出目前幾通會被換成這次的幾通、哪些月份會整個不見；登入雲端時註明雲端也會一起被換掉、被刪掉", "第二次確認：最後再問一次；任何一次按取消，資料完全不變，預覽視窗也還在，可以改按「追加並合併」"] },
     { version: "v42.8.2-cloud", date: "2026-10-27", title: "同步雙重確認版", changes: ["由 V42.8.1 另存新檔，未覆蓋舊版", "按「同步到雲端」後要確認兩次才會真的同步", "第一次確認：列出畫面上要存的資料（幾筆、幾個月）和雲端現在有幾筆；畫面上比雲端少時，用 ⚠ 提醒同步後雲端會變少", "第二次確認：最後再問一次，按「取消」就什麼都不會改"] },
     { version: "v42.8.1-cloud", date: "2026-10-27", title: "手動同步版", changes: ["由 V42.8 另存新檔，未覆蓋舊版", "右上角新增「同步到雲端」按鈕：按下去會把目前的電話資料、班表、人員有效期間、事件全部重新存一次到雲端", "同步完會再去雲端查一次，跳出視窗告訴你：雲端現在有幾筆電話、幾個月、同步時間", "畫面上沒有電話資料時，只同步設定，不會把雲端的電話資料清掉", "自動同步照舊；手動同步是給你多一層安心"] },
@@ -210,6 +228,14 @@ const getPeriodKeyForDate = (dateStr, viewType) => {
         return getCalendarMonthKey(dateStr);
     return getCalendarYearKey(dateStr);
 };
+// 某一年的 ISO 週數（52 或 53）：12 月 28 日一定落在該年最後一週
+const isoWeeksInYear = (year) => {
+    const d = new Date(Date.UTC(year, 11, 28));
+    const day = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - day);
+    const yearStart = Date.UTC(d.getUTCFullYear(), 0, 1);
+    return Math.ceil(((d.getTime() - yearStart) / 86400000 + 1) / 7);
+};
 const normalizePeriodKeyInput = (raw) => {
     const v = String(raw || "").trim();
     if (!v)
@@ -217,8 +243,8 @@ const normalizePeriodKeyInput = (raw) => {
     const week = v.match(/^(\d{4})-?[wW](\d{1,2})$/);
     if (week) {
         const weekNo = Number(week[2]);
-        if (weekNo < 1 || weekNo > 53)
-            return null;
+        if (weekNo < 1 || weekNo > isoWeeksInYear(Number(week[1])))
+            return null; // V42.8.22：沒有第 53 週的年份（例如 2025）不能輸入 W53，否則會和下一年的第 1 週重疊
         return `${week[1]}-W${week[2].padStart(2, "0")}`;
     }
     const month = v.match(/^(\d{4})[-\/.](\d{1,2})$/);
@@ -1075,6 +1101,327 @@ function PeriodFilterPanel({ viewType, setViewType, list, filterState, range, se
                 resolutionHint && (React.createElement("span", { style: { fontSize: "12px", color: "#d97706", whiteSpace: "nowrap" } }, resolutionHint))))));
 }
 // ─── TrendPanel: Professional CRM UI ─────────────────────────────────────────
+// V42.12：趨勢分析的 8 個指標（畫面左側清單與「匯出」視窗共用同一份）
+const TREND_METRIC_GROUPS = [
+    { label: "滿意度指標", items: [
+            { key: "q1VerySatRate", label: "人員滿意(Q1)", icon: "👤", bg: "#faf5ff", tc: "#7c3aed" },
+            { key: "q2VerySatRate", label: "問題滿意(Q2)", icon: "💬", bg: "#fff7ed", tc: "#c2410c" },
+            { key: "q1SurRate", label: "人員調查率(Q1)", icon: "📞", bg: "#faf5ff", tc: "#7c3aed" },
+            { key: "q2SurRate", label: "問題調查率(Q2)", icon: "📞", bg: "#fff7ed", tc: "#c2410c" },
+        ] },
+    { label: "通話量與時數", items: [
+            { key: "totalCalls", label: "接聽數", icon: "📱", bg: "#f0fdf4", tc: "#15803d" },
+            { key: "GT+儲值專線", label: "GT+儲值發話時數", icon: "⏱", bg: "#f0f9ff", tc: "#0284c7", source: "lines" },
+            { key: "滿貫專線", label: "滿貫發話時數", icon: "⏱", bg: "#f0f9ff", tc: "#0284c7", source: "lines" },
+            { key: "金好運專線", label: "金好運發話時數", icon: "⏱", bg: "#f0f9ff", tc: "#0284c7", source: "lines" },
+        ] },
+];
+// 某個人在某一期的某個指標值；沒資料、不在有效期間、沒接聽都回 null（畫面和匯出用同一套規則）
+const trendMetricValue = (periodItem, agentName, metricKey, viewType, effectiveRules) => {
+    if (!periodItem)
+        return null;
+    const agentData = (periodItem.agents || []).find(a => a.name === agentName);
+    return trendMetricValueOfAgent(agentData, periodItem.periodKey, agentName, metricKey, viewType, effectiveRules);
+};
+// V42.8.9：「某個人的統計資料」已經拿到手時用這個（匯出依班別時，資料來自該班別自己的那一份統計）
+const trendMetricValueOfAgent = (agentData, periodKey, agentName, metricKey, viewType, effectiveRules) => {
+    if (!isAgentEffectiveForPeriod(agentName, periodKey, viewType, effectiveRules))
+        return null;
+    if (!agentData || !(Number(agentData.totalCalls || 0) > 0))
+        return null;
+    const cfg = HISTORY_METRICS.find(m => m.key === metricKey) || HISTORY_METRICS[0];
+    if (cfg.source === "lines") {
+        const v = agentData.lines && agentData.lines[cfg.key];
+        return (v == null || v === "" || !Number.isFinite(Number(v)) || Number(v) === 0) ? null : v;
+    }
+    const v = agentData[cfg.key];
+    return (v == null || v === "" || !Number.isFinite(Number(v))) ? null : v; // V42.8.22：空字串、NaN 當成沒有資料
+};
+// V42.8.5：趨勢分析匯出的「平均欄」。每一個平均欄都由使用者在匯出視窗自己勾選要不要匯出；只有「需要的指標」有勾選時才會出現。
+//   pair   ＝同一列的兩個指標各佔一半（人員+問題滿意度平均、人員+問題調查率平均）
+//   period ＝同一個人在所選期間內的平均（接聽數、各專線發話時數；同一個人的每一列顯示同一個數字）
+const TREND_PERIOD_AVG_KEYS = ["totalCalls", "GT+儲值專線", "滿貫專線", "金好運專線"];
+const TREND_AVG_COLUMNS = [
+    { id: "pairSat", label: "人員+問題滿意度平均", kind: "pair", needs: ["q1VerySatRate", "q2VerySatRate"] },
+    { id: "pairSur", label: "人員+問題調查率平均", kind: "pair", needs: ["q1SurRate", "q2SurRate"] },
+    ...TREND_PERIOD_AVG_KEYS.map((key) => {
+        const item = TREND_METRIC_GROUPS.flatMap(g => g.items).find(m => m.key === key);
+        return { id: "avg:" + key, label: item.label + "平均" + (key === "totalCalls" ? "" : "(小時)"), kind: "period", needs: [key] };
+    }),
+];
+const trendAvailableAvgColumns = (metricKeys) => TREND_AVG_COLUMNS.filter(c => c.needs.every(k => metricKeys.includes(k)));
+// V42.8.6：匯出可依「班別」挑選。班別是這個人在「那一期」的班別（月份班表優先，其次預設班表）；沒有班別的人歸在「未設定」。
+const TREND_SHIFT_OPTIONS = ["早班", "中班", "晚班", "未設定"];
+// 趨勢匯出：班別整體的數字（這一期、屬於這個班別、有接電話、在有效期間內的客服）：
+//   百分比類＝「這個班別每個人自己的百分比，直接平均」＝ Excel 的 AVERAGE(各人的百分比)；每個人份量一樣，不論他有幾位客人回答。
+//     每個人自己的百分比：人員／問題滿意＝非常滿意的客人數 ÷ 有回答的客人數；人員／問題調查率＝有回答的客人數 ÷ 接聽數。
+//     V42.8.19 起：有接電話、但沒有任何客人回答問卷的人，調查率、滿意度都算 0% 並計入（見 TREND_ZERO_WHEN_NO_ANSWER）。
+//   接聽數、發話時數 ＝ 這個班別所有人的總和
+// V42.8.9：這一期「屬於某個班別」的客服統計。週／年這種跨月的期間，同一個人可能中途換班，
+//   所以匯出時每一期都會依「每一通電話自己的班別」分開統計（periodItem.byShift），不能把整期都算給最後一個班別。
+//   沒有 byShift（例如趨勢頁面自己的資料）時，才退回用整期那一份統計的班別。
+const trendAgentsOfShift = (periodItem, shiftName) => periodItem.byShift
+    ? (periodItem.byShift[shiftName] || [])
+    : (periodItem.agents || []).filter(a => (a.shift || "未設定") === shiftName);
+// V42.8.19：有接電話、但沒有任何客人回答問卷的人，調查率本來就是 0%；滿意度（沒人回答所以沒有分數）也當成 0%，一起算進去（使用者指定：同一個規則）。
+//   只用在匯出（班別平均、人員分頁）；趨勢頁面的圖表仍然是沒人回答就留空。
+const TREND_ZERO_WHEN_NO_ANSWER = new Set(["q1VerySatRate", "q2VerySatRate", "q1SurRate", "q2SurRate"]); // V42.8.22：調查率也納入——異常資料（空字串、NaN）一律當成「沒人回答」＝0%，人員分頁和班別分頁才一致
+// V42.8.21（使用者指定）：班別百分比＝當期全班有接電話的人；整個月沒接電話（例如請假）的人不算；離職客服在有效期間內的通話自動納入。
+//   人員勾選只決定「人員」分頁列出誰，完全不影響班別的數字。
+const trendShiftMetricValue = (periodItem, shiftName, metricKey, viewType, effectiveRules) => {
+    if (!periodItem)
+        return null;
+    const members = trendAgentsOfShift(periodItem, shiftName).filter(a => Number(a.totalCalls || 0) > 0 && isAgentEffectiveForPeriod(a.name, periodItem.periodKey, viewType, effectiveRules));
+    if (!members.length)
+        return null;
+    const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; }; // V42.8.22：異常數字（NaN）不會污染加總
+    const sum = (f) => members.reduce((s, a) => s + num(f(a)), 0);
+    // 有接聽但無人填答時，調查率、滿意度都算 0% 並計入（V42.8.19）；其餘沒有數字的項目才略過。
+    const personAverage = (...keys) => {
+        let total = 0;
+        let count = 0;
+        for (const member of members) {
+            const values = keys.map(key => (TREND_ZERO_WHEN_NO_ANSWER.has(key) && (member[key] == null || !Number.isFinite(Number(member[key])))) ? 0 : member[key]);
+            if (!values.every(value => value != null && Number.isFinite(Number(value))))
+                continue;
+            total += values.reduce((sum, value) => sum + Number(value), 0) / values.length;
+            count += 1;
+        }
+        return count ? total / count : null;
+    };
+    switch (metricKey) {
+        case "q1VerySatRate": return personAverage("q1VerySatRate");
+        case "q2VerySatRate": return personAverage("q2VerySatRate");
+        case "q1SurRate": return personAverage("q1SurRate");
+        case "q2SurRate": return personAverage("q2SurRate");
+        case "pairSat": return personAverage("q1VerySatRate", "q2VerySatRate");
+        case "pairSur": return personAverage("q1SurRate", "q2SurRate");
+        case "totalCalls": return sum(a => a.totalCalls);
+        default: { const v = sum(a => a.lines && a.lines[metricKey]); return v === 0 ? null : v; }
+    }
+};
+// V42.8.15／16：Excel 依勾選分頁（版面依使用者給的兩張圖）。勾「人員」就有「人員」分頁、勾「班別整體」就有「班別」分頁，兩個都勾就兩個分頁都有；
+//   只勾一個時，也是那一個的單一分頁（V42.8.16 起；V42.8.15 只勾一個時還是舊的「一個班別一個區塊」版面）：
+//   「人員」分頁：欄位＝人員、班別、月份（週別／年度）、勾選的指標、勾選的平均欄；每位客服在每一期（屬於哪個班別就列在那個班別）各一列，
+//                 排序＝人員（照勾選順序）→ 期間 → 班別；沒有資料的期間不列。
+//   「班別」分頁：欄位＝班別、月份、勾選的指標、勾選的平均欄；每個班別每一期一列（有資料的班別，沒資料的月份留空白），排序＝班別（早→中→晚→未設定）→ 期間。
+//   班別百分比＝當期全班有接電話的人的平均（不受人員勾選影響）。接聽數、時數加總全班。
+const trendExportAgentValue = (agentData, periodKey, agentName, metricKey, viewType, effectiveRules) => {
+    const v = trendMetricValueOfAgent(agentData, periodKey, agentName, metricKey, viewType, effectiveRules);
+    if (v == null && TREND_ZERO_WHEN_NO_ANSWER.has(metricKey) && agentData && Number(agentData.totalCalls || 0) > 0 && isAgentEffectiveForPeriod(agentName, periodKey, viewType, effectiveRules))
+        return 0; // 有接電話、沒人回答問卷：滿意度算 0%（V42.8.19）
+    return v;
+};
+const buildTrendSplitWorkbook = ({ shifts = null, agents = [], withTeam = true, metricKeys, avgIds = [], periodList, viewType, effectiveRules }) => {
+    const X = window.XLSX;
+    const allItems = TREND_METRIC_GROUPS.flatMap(g => g.items);
+    const items = metricKeys.map(k => allItems.find(m => m.key === k)).filter(Boolean);
+    const fmtOf = (key) => (HISTORY_METRICS.find(m => m.key === key) || {}).format;
+    const conv = (key, v) => v == null ? null : fmtOf(key) === "percent" ? Number(v) / 100 : fmtOf(key) === "hours" ? Number(v) / 3600 : Number(v);
+    const avgCols = trendAvailableAvgColumns(metricKeys).filter(c => avgIds.includes(c.id));
+    const periodHead = viewType === "years" ? "年度" : viewType === "months" ? "月份" : "週別";
+    const periodText = (p) => {
+        const m = String(p.periodKey).match(/^(\d{4})-(\d{2})$/);
+        if (viewType === "months" && m)
+            return `${m[1]}年${Number(m[2])}月`; // 例：2026年1月（不補 0）
+        return viewType === "years" ? formatYearDisplay(p.periodKey) : formatWeekKeyZh(p.periodKey);
+    };
+    const meanOf = (arr) => { const nums = arr.filter(v => v != null); return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null; };
+    const shiftList = TREND_SHIFT_OPTIONS.filter(s => !shifts || shifts.includes(s));
+    const metricLabels = items.map(i => i.label + (fmtOf(i.key) === "hours" ? "(小時)" : ""));
+    const border = { top: { style: "thin", color: { rgb: "E2E8F0" } }, bottom: { style: "thin", color: { rgb: "E2E8F0" } }, left: { style: "thin", color: { rgb: "E2E8F0" } }, right: { style: "thin", color: { rgb: "E2E8F0" } } };
+    // 把「標題列＋資料列」做成一個分頁：前面 lead 欄是文字（人員／班別／月份），接著是指標欄，最後是平均欄
+    const makeSheet = (leadLabels, rows) => {
+        const lead = leadLabels.length;
+        const labels = [...leadLabels, ...metricLabels, ...avgCols.map(c => c.label)];
+        const firstAvgCol = lead + items.length;
+        const aoa = [labels, ...rows];
+        const sheet = X.utils.aoa_to_sheet(aoa);
+        sheet["!cols"] = labels.map((_, c) => ({ wch: c < lead ? (c === lead - 1 ? (viewType === "weeks" ? 30 : 14) : 12) : c >= firstAvgCol ? 14 : 12 }));
+        sheet["!rows"] = [{ hpt: 48 }]; // 標題列加高，指標名稱可以換行
+        aoa.forEach((_, r) => {
+            for (let c = 0; c < labels.length; c++) {
+                const addr = X.utils.encode_cell({ r, c });
+                if (!sheet[addr])
+                    sheet[addr] = { t: "s", v: "" };
+                const isAvg = c >= firstAvgCol;
+                if (r === 0) {
+                    // 前面的文字欄（人員、班別、月份）標題不上色；指標欄深色底、平均欄綠色底（同使用者圖）
+                    sheet[addr].s = c < lead
+                        ? { alignment: { horizontal: "left", vertical: "bottom" } }
+                        : { font: { bold: true, color: { rgb: "FFFFFF" } }, fill: { patternType: "solid", fgColor: { rgb: isAvg ? "15803D" : "0F172A" } }, alignment: { horizontal: "center", vertical: "center", wrapText: true }, border };
+                }
+                else {
+                    sheet[addr].s = { alignment: { horizontal: c < lead ? "left" : "center", vertical: "center" }, border, ...(isAvg ? { fill: { patternType: "solid", fgColor: { rgb: "DCFCE7" } } } : {}) };
+                    if (c >= lead && typeof sheet[addr].v === "number") {
+                        if (isAvg) {
+                            const col = avgCols[c - firstAvgCol];
+                            sheet[addr].z = col.kind === "pair" ? "0.00%" : (col.needs[0] === "totalCalls" ? "#,##0.0" : "0.00");
+                        }
+                        else {
+                            const f = fmtOf(items[c - lead].key);
+                            sheet[addr].z = f === "percent" ? "0.00%" : f === "hours" ? "0.00" : "#,##0";
+                        }
+                    }
+                }
+            }
+        });
+        return sheet;
+    };
+    const pairAvg = (vals, c) => (vals[c.needs[0]] != null && vals[c.needs[1]] != null) ? (vals[c.needs[0]] + vals[c.needs[1]]) / 2 : null;
+    // ── 「人員」分頁 ──
+    const personRows = [];
+    agents.forEach((name) => {
+        const found = [];
+        periodList.forEach((p) => shiftList.forEach((s) => {
+            const a = trendAgentsOfShift(p, s).find(x => x.name === name); // 這個人在這一期、這個班別的統計（換班的人，不同班別各一份）
+            const vals = {};
+            items.forEach(i => { vals[i.key] = conv(i.key, trendExportAgentValue(a, p.periodKey, name, i.key, viewType, effectiveRules)); });
+            if (items.some(i => vals[i.key] != null))
+                found.push({ p, s, vals });
+        }));
+        // 「期間平均」（接聽數、時數）：這個人在所選期間內「每一期」的平均；同一個人每一列顯示同一個數字。
+        // V42.8.22：同一期內換班的人，同一期會有兩列（各班別一列），要先把「同一期」的數字加總，再對期數平均（以前把兩列當成兩期，平均被稀釋）
+        const personAvg = {};
+        avgCols.filter(c => c.kind === "period").forEach(c => {
+            const key = c.needs[0], perPeriod = new Map();
+            found.forEach(f => { const v = f.vals[key]; if (v != null) perPeriod.set(f.p.periodKey, (perPeriod.get(f.p.periodKey) || 0) + v); });
+            personAvg[c.id] = meanOf(Array.from(perPeriod.values()));
+        });
+        found.forEach(f => {
+            const avgs = avgCols.map(c => c.kind === "pair" ? pairAvg(f.vals, c) : personAvg[c.id]);
+            personRows.push([name, f.s, periodText(f.p), ...items.map(i => f.vals[i.key] == null ? "" : f.vals[i.key]), ...avgs.map(v => v == null ? "" : v)]);
+        });
+    });
+    // ── 「班別」分頁 ──
+    const teamRows = [];
+    let teamHasData = false;
+    (withTeam ? shiftList : []).forEach((shiftName) => { // 沒勾「班別整體」就不做「班別」分頁
+        const grid = periodList.map(p => {
+            const vals = {};
+            items.forEach(i => {
+                vals[i.key] = conv(i.key, trendShiftMetricValue(p, shiftName, i.key, viewType, effectiveRules));
+            });
+            return { vals, has: items.some(i => vals[i.key] != null) };
+        });
+        const has = grid.some(r => r.has);
+        if (!has && shiftName === "未設定")
+            return; // 沒有「未設定班別」的資料就不列
+        if (has)
+            teamHasData = true;
+        const periodAvg = {};
+        avgCols.filter(c => c.kind === "period").forEach(c => { periodAvg[c.id] = meanOf(grid.map(r => r.vals[c.needs[0]])); });
+        periodList.forEach((p, pi) => {
+            const r = grid[pi];
+            const avgs = avgCols.map(c => {
+                if (!r.has)
+                    return null;
+                if (c.kind !== "pair")
+                    return periodAvg[c.id];
+                const value = trendShiftMetricValue(p, shiftName, c.id, viewType, effectiveRules);
+                return value == null ? null : value / 100;
+            });
+            teamRows.push([shiftName, periodText(p), ...items.map(i => r.vals[i.key] == null ? "" : r.vals[i.key]), ...avgs.map(v => v == null ? "" : v)]);
+        });
+    });
+    if (!personRows.length && !teamHasData)
+        return null;
+    const wb = X.utils.book_new();
+    if (personRows.length)
+        X.utils.book_append_sheet(wb, makeSheet(["人員", "班別", periodHead], personRows), "人員");
+    if (teamHasData)
+        X.utils.book_append_sheet(wb, makeSheet(["班別", periodHead], teamRows), "班別");
+    return wb;
+};
+// 趨勢匯出的入口（對外名稱不變）：實際版面見 buildTrendSplitWorkbook。
+// （V42.8.22 刪除了不會再執行的舊「一個班別一個區塊」版面程式與舊的平面人員表程式，要對照請看 V42.8.21 以前的版本。）
+const buildTrendShiftWorkbook = (options) => buildTrendSplitWorkbook(options);
+// V42.12：趨勢分析「匯出」勾選視窗：人名、時間區間（週／月／年＋起訖）、指標、平均欄。預設帶入目前畫面上的選擇。
+// V42.8.20：匯出視窗的人員清單。以前沿用趨勢頁面的清單（只列「最新一期還在有效期間內」的人），離職的人選不到，
+//   勾了人員時班別平均又只計入勾選的人，離職的人就被漏掉、班別不準。現在列出資料裡所有接過電話的人（含離職、換班的人）；
+//   某個人在所選區間沒有資料，匯出時自然不會有他的列，也不會算進班別。
+const trendExportAgentList = (rows) => Array.from(new Set((rows || []).filter(r => r && r.agent).map(r => String(r.agent).trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+function TrendExportDialog({ agents, defaultAgents, defaultViewType, defaultRange, lists, labelOf, defaultMetric, onExport, onClose }) {
+    const h = React.createElement;
+    const allMetricKeys = TREND_METRIC_GROUPS.flatMap(g => g.items.map(i => i.key));
+    const [selAgents, setSelAgents] = useState(() => agents.filter(n => (defaultAgents || []).includes(n)));
+    const [vt, setVt] = useState(defaultViewType || "weeks");
+    const [from, setFrom] = useState((defaultRange && defaultRange.from) || "");
+    const [to, setTo] = useState((defaultRange && defaultRange.to) || "");
+    const [metrics, setMetrics] = useState(() => [allMetricKeys.includes(defaultMetric) ? defaultMetric : allMetricKeys[0]]);
+    const [avgOff, setAvgOff] = useState([]); // 使用者取消勾選的平均欄（預設：可用的平均欄都勾選）
+    const [withTeam, setWithTeam] = useState(true); // V42.8.8：要不要「班別整體」（每個班別每個月一列「全班」）
+    const [withPerson, setWithPerson] = useState(false); // V42.8.8：要不要「人員」（每位客服各一列，放在他那一期所屬的班別區塊裡）
+    const [selShifts, setSelShifts] = useState([...TREND_SHIFT_OPTIONS]); // 要匯出的班別（預設全部，含「未設定」，才不會悄悄少掉人）
+    const list = lists[vt] || [];
+    const changeViewType = (next) => {
+        setVt(next);
+        const l = lists[next] || [];
+        if (next === defaultViewType && defaultRange && defaultRange.from) {
+            setFrom(defaultRange.from);
+            setTo(defaultRange.to);
+        }
+        else {
+            const keep = next === "years" ? l.length : 12;
+            setFrom(l[Math.max(0, l.length - keep)] || "");
+            setTo(l[l.length - 1] || "");
+        }
+    };
+    const lo = from && to && from > to ? to : from, hi = from && to && from > to ? from : to;
+    const periodCount = sliceListByRange(list, lo, hi).length; // V42.8.22：和實際匯出（exportTrendExcel）用同一個函式，期數才一致
+    const toggle = (setter, value) => setter(prev => prev.includes(value) ? prev.filter(x => x !== value) : [...prev, value]);
+    const availableAvg = trendAvailableAvgColumns(metrics);
+    const selectedAvg = availableAvg.filter(c => !avgOff.includes(c.id));
+    const avgNote = selectedAvg.length ? `，最後加「${selectedAvg.map(c => c.label).join("」「")}」` : "";
+    const pickedAgents = withPerson ? agents.filter(n => selAgents.includes(n)) : [];
+    const sheetNote = withTeam && pickedAgents.length > 0 ? "兩個分頁：「人員」（每位客服每期一列）和「班別」（每個班別每期一列）" : pickedAgents.length > 0 ? "一個「人員」分頁（每位客服每期一列）" : "一個「班別」分頁（每個班別每期一列）"; // V42.8.16：依勾選決定有哪些分頁
+    const hasContent = withTeam || pickedAgents.length > 0;
+    const canExport = hasContent && metrics.length > 0 && periodCount > 0 && selShifts.length > 0;
+    const shiftNote = selShifts.length === TREND_SHIFT_OPTIONS.length ? "全部班別" : selShifts.join("、");
+    const unitText = vt === "weeks" ? "週" : vt === "months" ? "個月" : "年";
+    const contentNote = [withTeam ? "「班別」分頁（全班）" : "", pickedAgents.length ? `${pickedAgents.length} 位人員` : ""].filter(Boolean).join(" ＋ ");
+    const small = { fontSize: "11px", padding: "2px 8px", border: "0.5px solid #e2e8f0", borderRadius: "5px", background: "#fff", cursor: "pointer", color: "#64748b", fontFamily: "inherit" };
+    const sectionTitle = (text, extra) => h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", margin: "16px 0 8px" } }, h("span", { style: { fontSize: "12px", fontWeight: "700", color: "#334155" } }, text), extra || null);
+    const chip = (on, label, onClick, key) => h("label", { key: key, style: { display: "inline-flex", alignItems: "center", gap: "5px", padding: "4px 10px", borderRadius: "20px", fontSize: "12px", cursor: "pointer", border: on ? "0.5px solid #3b82f6" : "0.5px solid #e2e8f0", background: on ? "#eff6ff" : "#f8fafc", color: on ? "#1d4ed8" : "#64748b" } },
+        h("input", { type: "checkbox", checked: on, onChange: onClick, style: { accentColor: "#2563eb" } }), label);
+    const selectStyle = { ...CRM.select, minWidth: "150px" };
+    return h("div", { role: "dialog", "aria-modal": "true", "aria-label": "匯出趨勢分析", onClick: onClose, style: { position: "fixed", inset: 0, zIndex: 1000, background: "rgba(15,23,42,.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" } },
+        h("div", { onClick: (e) => e.stopPropagation(), style: { width: "min(720px,100%)", maxHeight: "90vh", overflow: "auto", background: "#fff", borderRadius: "18px", boxShadow: "0 24px 70px rgba(15,23,42,.22)", padding: "20px 24px" } },
+            h("div", { style: { fontSize: "16px", fontWeight: "700", color: "#0f172a" } }, "匯出趨勢分析"),
+            h("div", { style: { fontSize: "12px", color: "#94a3b8", marginTop: "4px" } }, "勾選要匯出的內容、班別、時間區間、指標和平均欄。勾「班別整體」會有「班別」分頁（每個班別每期一列）；勾「人員」會有「人員」分頁（每位客服每期一列）；兩個都勾就兩個分頁都有。"),
+            sectionTitle("要匯出的內容（班別、人員都可以勾）"),
+            h("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px" } },
+                chip(withTeam, "班別整體（「班別」分頁：每個班別每期一列）", () => setWithTeam(v => !v), "withTeam"),
+                chip(withPerson, "人員（「人員」分頁：每位客服每期一列）", () => setWithPerson(v => !v), "withPerson")),
+            withPerson && sectionTitle("人員", h("span", { style: { display: "flex", gap: "6px" } }, h("button", { type: "button", style: small, onClick: () => setSelAgents([...agents]) }, "全選"), h("button", { type: "button", style: small, onClick: () => setSelAgents([]) }, "清空"))),
+            withPerson && h("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px" } }, agents.length ? agents.map(n => chip(selAgents.includes(n), n, () => toggle(setSelAgents, n), n)) : h("span", { style: { fontSize: "12px", color: "#94a3b8" } }, "尚無人員資料")),
+            sectionTitle("班別（只匯出勾選的班別）", h("span", { style: { display: "flex", gap: "6px" } }, h("button", { type: "button", style: small, onClick: () => setSelShifts([...TREND_SHIFT_OPTIONS]) }, "全選"), h("button", { type: "button", style: small, onClick: () => setSelShifts([]) }, "清空"))),
+            h("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px" } }, TREND_SHIFT_OPTIONS.map(s => chip(selShifts.includes(s), s, () => toggle(setSelShifts, s), s))),
+            h("div", { style: { fontSize: "11px", color: "#94a3b8", marginTop: "6px", lineHeight: 1.6 } }, "班別的滿意度、調查率：有接電話的人都算進去；有接電話、但客人都沒回答問卷的人，滿意度、調查率都算 0%（人員分頁也顯示 0%）。「班別」分頁永遠統計當期全班有接電話的人（整個月沒接電話、例如請假的人不算），離職客服在有效期間內的通話也自動納入；「人員」勾選只決定「人員」分頁列出誰，不影響班別的數字（所以人員分頁沒列全時，平均和班別對不上是正常的）。人員＋問題平均是每個人先把兩題平均，再平均。接聽數、時數是全班加總。人員列依當期班別歸類，班表找不到班別的人歸在「未設定」。"),
+            sectionTitle("時間區間"),
+            h("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" } },
+                [["weeks", "週"], ["months", "月"], ["years", "年"]].map(([k, text]) => h("label", { key: k, style: { display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "13px", color: "#334155", cursor: "pointer", marginRight: "6px" } }, h("input", { type: "radio", name: "trendExportView", checked: vt === k, onChange: () => changeViewType(k), style: { accentColor: "#2563eb" } }), text)),
+                h("select", { value: from, onChange: (e) => setFrom(e.target.value), style: selectStyle, "aria-label": "起" }, list.map(k => h("option", { key: k, value: k }, labelOf(vt, k)))),
+                h("span", { style: { color: "#94a3b8" } }, "到"),
+                h("select", { value: to, onChange: (e) => setTo(e.target.value), style: selectStyle, "aria-label": "迄" }, list.map(k => h("option", { key: k, value: k }, labelOf(vt, k))))),
+            sectionTitle("指標", h("span", { style: { display: "flex", gap: "6px" } }, h("button", { type: "button", style: small, onClick: () => setMetrics([...allMetricKeys]) }, "全選"), h("button", { type: "button", style: small, onClick: () => setMetrics([]) }, "清空"))),
+            TREND_METRIC_GROUPS.map(g => h("div", { key: g.label, style: { marginBottom: "8px" } },
+                h("div", { style: { fontSize: "10px", fontWeight: "700", color: "#94a3b8", marginBottom: "4px" } }, g.label),
+                h("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px" } }, g.items.map(i => chip(metrics.includes(i.key), `${i.icon} ${i.label}`, () => toggle(setMetrics, i.key), i.key))))),
+            sectionTitle("平均欄（要不要匯出由你決定）"),
+            availableAvg.length
+                ? h("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px" } }, availableAvg.map(c => chip(!avgOff.includes(c.id), c.label, () => toggle(setAvgOff, c.id), c.id)))
+                : h("div", { style: { fontSize: "12px", color: "#94a3b8" } }, "目前沒有可用的平均欄：同時勾選 Q1＋Q2 滿意度（或 Q1＋Q2 調查率），或勾選接聽數／發話時數，這裡就會出現對應的平均欄。"),
+            availableAvg.length > 0 && h("div", { style: { fontSize: "11px", color: "#94a3b8", marginTop: "6px", lineHeight: 1.6 } }, "「人員+問題…平均」＝每個人先把 Q1、Q2 平均，再平均（人員分頁是那個人那一列；班別分頁是全班每個人先平均再平均）；接聽數、發話時數的平均＝該對象（班別，或某位客服）在所選期間內每一期的平均（同一個對象每一列顯示同一個數字；客服在同一期內換班時，先把那一期的通話加總再平均）。"),
+            h("div", { style: { marginTop: "14px", padding: "10px 12px", borderRadius: "10px", background: "#f8fafc", fontSize: "12px", color: canExport ? "#475569" : "#b91c1c" } },
+                canExport
+                    ? `將匯出「${shiftNote}」，${sheetNote} × ${periodCount} ${unitText}；內容：${contentNote}${withPerson && !pickedAgents.length ? "（人員還沒勾選，不會列人）" : ""}${withTeam ? "；班別統計當期全班有接電話的人（含離職客服的有效通話），不受人員勾選影響" : ""}；欄位：${metrics.length} 個指標${avgNote}。沒資料的期間：「班別」分頁的數字留空白，「人員」分頁不列。時數以「小時」為單位，百分比存成 Excel 百分比。`
+                    : (!hasContent ? "請至少勾選「班別整體」，或勾選「人員」並選 1 位客服。" : "請至少勾選 1 個班別、1 個指標，並確認時間區間內有資料。")),
+            h("div", { style: { display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "16px" } },
+                h("button", { type: "button", onClick: onClose, style: CRM.btnGhost }, "取消"),
+                h("button", { type: "button", disabled: !canExport, onClick: () => onExport({ withTeam, agents: pickedAgents, metricKeys: allMetricKeys.filter(k => metrics.includes(k)), avgIds: selectedAvg.map(c => c.id), shifts: selShifts.length === TREND_SHIFT_OPTIONS.length ? null : [...selShifts], viewType: vt, from: lo, to: hi }), style: { ...CRM.btnPrimary, opacity: canExport ? 1 : 0.5, cursor: canExport ? "pointer" : "not-allowed" } }, "匯出 Excel"))));
+}
+
 function TrendPanel({ periodList, viewType, availableAgents, effectiveRules, includeHistoryAgents, setIncludeHistoryAgents, selectedTrendAgents, setSelectedTrendAgents, selectedMetric, setSelectedMetric, eventList, addEvent, deleteEvent, targets = {} }) {
     var _a;
     const chartRef = useRef(null);
@@ -1110,22 +1457,8 @@ function TrendPanel({ periodList, viewType, availableAgents, effectiveRules, inc
     const isPct = metricCfg.format === "percent";
     const isHours = metricCfg.format === "hours";
     const activeAgents = useMemo(() => selectedTrendAgents.filter(n => availableAgents.includes(n)), [selectedTrendAgents, availableAgents]);
-    const getVal = useCallback((periodItem, agentName) => {
-        var _a;
-        if (!periodItem)
-            return null;
-        if (!isAgentEffectiveForPeriod(agentName, periodItem.periodKey, viewType, effectiveRules))
-            return null;
-        const agentData = (periodItem.agents || []).find(a => a.name === agentName);
-        if (!agentData || Number(agentData.totalCalls || 0) <= 0)
-            return null;
-        if (metricCfg.source === "lines") {
-            const v = (_a = agentData.lines) === null || _a === void 0 ? void 0 : _a[metricCfg.key];
-            return (v == null || Number(v) === 0) ? null : v;
-        }
-        const v = agentData[metricCfg.key];
-        return v == null ? null : v;
-    }, [periodList, selectedMetric, viewType, effectiveRules, metricCfg]);
+    // V42.12：取值規則搬到共用的 trendMetricValue（畫面與匯出同一套）
+    const getVal = useCallback((periodItem, agentName) => trendMetricValue(periodItem, agentName, metricCfg.key, viewType, effectiveRules), [periodList, selectedMetric, viewType, effectiveRules, metricCfg]);
     const fmt = useCallback((v) => {
         if (v == null)
             return "—";
@@ -1275,20 +1608,7 @@ function TrendPanel({ periodList, viewType, availableAgents, effectiveRules, inc
     const cardHeaderStyle = { padding: "13px 20px", borderBottom: "0.5px solid #f1f5f9", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" };
     const cardTitleStyle = { fontSize: "11px", fontWeight: "700", color: "#64748b", letterSpacing: ".06em", textTransform: "uppercase" };
     const kpiCardStyle = { background: "#f8fafc", borderRadius: "8px", padding: "14px 16px", border: "0.5px solid #f1f5f9" };
-    const METRIC_GROUPS = [
-        { label: "滿意度指標", items: [
-               { key: "q1VerySatRate", label: "人員滿意(Q1)", icon: "👤", bg: "#faf5ff", tc: "#7c3aed" },
-                { key: "q2VerySatRate", label: "問題滿意(Q2)", icon: "💬", bg: "#fff7ed", tc: "#c2410c" },
-                { key: "q1SurRate", label: "人員調查率(Q1)", icon: "📞", bg: "#faf5ff", tc: "#7c3aed" },
-                { key: "q2SurRate", label: "問題調查率(Q2)", icon: "📞", bg: "#fff7ed", tc: "#c2410c" },
-            ] },
-        { label: "通話量與時數", items: [
-                { key: "totalCalls", label: "接聽數", icon: "📱", bg: "#f0fdf4", tc: "#15803d" },
-                { key: "GT+儲值專線", label: "GT+儲值發話時數", icon: "⏱", bg: "#f0f9ff", tc: "#0284c7", source: "lines" },
-                { key: "滿貫專線", label: "滿貫發話時數", icon: "⏱", bg: "#f0f9ff", tc: "#0284c7", source: "lines" },
-                { key: "金好運專線", label: "金好運發話時數", icon: "⏱", bg: "#f0f9ff", tc: "#0284c7", source: "lines" },
-            ] },
-    ];
+    const METRIC_GROUPS = TREND_METRIC_GROUPS;
     const metricLabel = ((_a = METRIC_GROUPS.flatMap(g => g.items).find(m => m.key === selectedMetric)) === null || _a === void 0 ? void 0 : _a.label) || metricCfg.label;
     const periodRangeLabel = periodLabels.length ? `${periodLabels[0]}${periodLabels.length > 1 ? " — " + periodLabels[periodLabels.length - 1] : ""}` : "—";
     return (React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "14px" } },
@@ -2497,6 +2817,7 @@ function App() {
     const [viewType, setViewType] = useState("weeks");
     const [selectedMetric, setSelectedMetric] = useState("q1VerySatRate");
     const [selectedTrendAgents, setSelectedTrendAgents] = useState([]);
+    const [showTrendExport, setShowTrendExport] = useState(false);
     const [includeHistoryAgents, setIncludeHistoryAgents] = useState(false);
     const [periodFilters, setPeriodFilters] = useState(DEFAULT_PERIOD_FILTERS);
     const handlePeriodShortcut = useCallback((scope, key) => {
@@ -2604,7 +2925,8 @@ function App() {
                 if (d.q2 === "非常不滿意")
                     a.q2VeryUnsatisfied += 1;
             }
-            const sec = Number(d.speakDuration || d.duration || 0);
+            const secRaw = Number(d.speakDuration || d.duration || 0);
+            const sec = Number.isFinite(secRaw) ? secRaw : 0; // V42.8.22：發話時間不是數字時當 0，不要讓整個人的時數變 NaN
             if ((d.line || "").includes("GT")) {
                 a.lines["GT專線"] += sec;
                 a.lines["GT+儲值專線"] += sec;
@@ -3107,6 +3429,11 @@ function App() {
             return { ...r, "人員非常滿意度(Q1)": q1VerySatRate, "人員調查率(Q1)": q1Sur, "問題非常滿意度(Q2)": q2VerySatRate, "問題調查率(Q2)": q2Sur };
         });
     };
+    // V42.8.4：存檔共用（趨勢分析匯出用；雲端版直接下載）
+    const saveWorkbookOut = (workbook, filenamePrefix) => {
+        const today = formatDateKey(new Date()).replace(/-/g, "");
+        window.XLSX.writeFile(workbook, `${filenamePrefix}_${today}.xlsx`, { bookType: "xlsx", compression: true });
+    };
     const exportRowsBundleToExcel = async (rows, filenamePrefix = "資料匯出") => {
         if (!rows.length)
             return alert("目前沒有資料可以匯出。");
@@ -3187,6 +3514,24 @@ function App() {
             alert("匯出 Excel 時發生錯誤。");
         }
     };
+    // V42.12：趨勢分析匯出（勾選視窗按「匯出 Excel」後呼叫）
+    const exportTrendExcel = ({ withTeam, agents, metricKeys, avgIds, shifts, viewType: vt, from, to }) => {
+        if (!window.XLSX)
+            return alert("Excel 匯出模組尚未載入完成，請重新整理頁面後再試。");
+        try {
+            const list = vt === "years" ? allYears : vt === "months" ? allMonths : allWeeks;
+            const pl = computePeriodListFor(vt, sliceListByRange(list, from, to), true); // true＝每一期依每通電話的班別分開統計（修正週／年內換班）
+            const workbook = buildTrendShiftWorkbook({ shifts, agents, withTeam, metricKeys, avgIds, periodList: pl, viewType: vt, effectiveRules });
+            if (!workbook)
+                return alert("勾選的班別（和人員）在這個時間區間沒有資料，請調整條件。");
+            saveWorkbookOut(workbook, "趨勢分析匯出");
+            setShowTrendExport(false);
+        }
+        catch (err) {
+            console.error("趨勢分析匯出失敗:", err);
+            alert("匯出 Excel 時發生錯誤。");
+        }
+    };
     // ── Computed values ──────────────────────────────────────────────────────────
     const allYears = useMemo(() => Object.keys(cloudMasterStore.years || {}).sort(), [cloudMasterStore]);
     const allMonths = useMemo(() => Object.keys(cloudMasterStore.months || {}).sort(), [cloudMasterStore]);
@@ -3212,25 +3557,28 @@ function App() {
         if (detailMode === "years" && allYears.length)
             setDetailKey(allYears[allYears.length - 1]);
     } }, [detailMode, detailKey, allWeeks, allMonths, allYears]);
-    const periodList = useMemo(() => {
+    // V42.12：把「算出每一期的彙總」獨立成函式（viewType、slice 當參數），趨勢分析匯出可以不受畫面上的週/月/年影響
+    // V42.8.9：splitByShift＝true 時（只有匯出用），每一期另外多一份 byShift：依「每一通電話自己的班別」分開統計，
+    //   讓週／年內中途換班的人，電話會各算各的班別，不會整期都算給最後一個班別。畫面上的趨勢頁面不傳這個參數，不受影響。
+    const computePeriodListFor = useCallback((viewType, slice, splitByShift = false) => {
         const sourceRows = cloudMasterStore.rows || [];
         if (!sourceRows.length)
             return [];
-        if (!activePeriod.slice.length)
+        if (!slice.length)
             return [];
         const filteredRows = sourceRows.filter((row) => {
             if (viewType === "weeks") {
                 // 週模式只依 weekKey 過濾。不可再用 monthKey，避免 6/29～7/5 這種跨月週漏算 7 月資料。
-                return activePeriod.slice.includes(row.weekKey);
+                return slice.includes(row.weekKey);
             }
             if (viewType === "months") {
                 // 月模式：依 date 的實際月份過濾，避免跨週資料被漏算。月份 key 本身已內含年份，不需另外比對年份。
                 const calMonth = getCalendarMonthKey(row.date);
-                return activePeriod.slice.includes(calMonth);
+                return slice.includes(calMonth);
             }
             // 年模式：依 date 的實際年份過濾
             const calYear = getCalendarYearKey(row.date);
-            return activePeriod.slice.includes(calYear);
+            return slice.includes(calYear);
         });
         const groups = {};
         filteredRows.forEach((row) => {
@@ -3245,15 +3593,29 @@ function App() {
                 groups[key] = [];
             groups[key].push(row);
         });
+        const periodType = viewType === "weeks" ? "weeks" : viewType === "months" ? "months" : "years";
         return Object.keys(groups).sort().map((key) => {
             const rows = groups[key], first = rows[0] || {};
+            let item;
             if (viewType === "weeks")
-                return buildPeriodSummary(rows, key, first.weekLabel || "", { year: first.yearKey, month: first.monthKey, weekStart: first.weekStart, weekEnd: first.weekEnd }, shiftRules, effectiveRules, "weeks");
-            if (viewType === "months")
-                return buildPeriodSummary(rows, key, key, { year: getCalendarYearKey(first.date), month: key }, shiftRules, effectiveRules, "months");
-            return buildPeriodSummary(rows, key, key, { year: key }, shiftRules, effectiveRules, "years");
+                item = buildPeriodSummary(rows, key, first.weekLabel || "", { year: first.yearKey, month: first.monthKey, weekStart: first.weekStart, weekEnd: first.weekEnd }, shiftRules, effectiveRules, "weeks");
+            else if (viewType === "months")
+                item = buildPeriodSummary(rows, key, key, { year: getCalendarYearKey(first.date), month: key }, shiftRules, effectiveRules, "months");
+            else
+                item = buildPeriodSummary(rows, key, key, { year: key }, shiftRules, effectiveRules, "years");
+            if (splitByShift) {
+                const shiftGroups = {};
+                rows.forEach((r) => {
+                    const s = r.shift || (r.agent ? getShiftInfoFromRules(shiftRules, r.agent, r.monthKey).shift : "") || "未設定";
+                    (shiftGroups[s] || (shiftGroups[s] = [])).push(r);
+                });
+                item.byShift = {};
+                Object.keys(shiftGroups).forEach((s) => { item.byShift[s] = buildPeriodSummary(shiftGroups[s], key, key, {}, shiftRules, effectiveRules, periodType).agents; });
+            }
+            return item;
         });
-    }, [cloudMasterStore.rows, viewType, activePeriod, buildPeriodSummary, shiftRules, effectiveRules]);
+    }, [cloudMasterStore.rows, buildPeriodSummary, shiftRules, effectiveRules, getShiftInfoFromRules]);
+    const periodList = useMemo(() => computePeriodListFor(viewType, activePeriod.slice), [computePeriodListFor, viewType, activePeriod]);
     const availableAgents = useMemo(() => {
         const set = new Set();
         if (includeHistoryAgents) {
@@ -3268,6 +3630,7 @@ function App() {
        }
         return Array.from(set).sort((a, b) => a.localeCompare(b, "zh-Hant"));
     }, [cloudMasterStore, getAllAgentsFromRules, includeHistoryAgents, effectiveRules, viewType, allYears, allMonths, allWeeks]);
+    const exportAgents = useMemo(() => trendExportAgentList(cloudMasterStore.rows), [cloudMasterStore]); // V42.8.20：匯出視窗用，含離職的人
     useEffect(() => {
         const newlyAppeared = availableAgents.filter((name) => !knownTrendAgentsRef.current.has(name));
         availableAgents.forEach((name) => knownTrendAgentsRef.current.add(name));
@@ -3498,9 +3861,10 @@ function App() {
                     React.createElement(PeriodFilterPanel, { viewType: viewType, setViewType: setViewType, list: activePeriod.list, filterState: periodFilters[viewType], range: activePeriod.range, selectedCount: activePeriod.slice.length, onPickShortcut: handlePeriodShortcut, onPickCustomRange: handlePeriodCustomRange }),
                     React.createElement(CrmHistoryTable, { rows: cloudMasterStore.rows || [], slice: activePeriod.slice, viewType: viewType, targets: analysisSettings.targets }))),
                 activeTab === "trend" && (React.createElement(React.Fragment, null,
-                    React.createElement(PageHeader, { title: "\u8DA8\u52E2\u5206\u6790", subtitle: "\u591A\u4EBA\u6307\u6A19\u6BD4\u5C0D\u3001\u671F\u9593\u5FEB\u901F\u7BE9\u9078\u3001\u6392\u540D\u8207\u660E\u7D30" }),
+                    React.createElement(PageHeader, { title: "\u8DA8\u52E2\u5206\u6790", actions: [React.createElement("button", { key: "trendExport", type: "button", onClick: () => setShowTrendExport(true), style: CRM.btnPrimary }, "匯出 Excel（可勾選條件）")], subtitle: "\u591A\u4EBA\u6307\u6A19\u6BD4\u5C0D\u3001\u671F\u9593\u5FEB\u901F\u7BE9\u9078\u3001\u6392\u540D\u8207\u660E\u7D30" }),
                     React.createElement(PeriodFilterPanel, { viewType: viewType, setViewType: setViewType, list: activePeriod.list, filterState: periodFilters[viewType], range: activePeriod.range, selectedCount: activePeriod.slice.length, onPickShortcut: handlePeriodShortcut, onPickCustomRange: handlePeriodCustomRange }),
-                    React.createElement(TrendPanel, { periodList: periodList, viewType: viewType, availableAgents: availableAgents, effectiveRules: effectiveRules, includeHistoryAgents: includeHistoryAgents, setIncludeHistoryAgents: setIncludeHistoryAgents, selectedTrendAgents: selectedTrendAgents, setSelectedTrendAgents: setSelectedTrendAgents, selectedMetric: selectedMetric, setSelectedMetric: setSelectedMetric, eventList: eventList, addEvent: addEvent, deleteEvent: deleteEvent, targets: analysisSettings.targets }))),
+                    React.createElement(TrendPanel, { periodList: periodList, viewType: viewType, availableAgents: availableAgents, effectiveRules: effectiveRules, includeHistoryAgents: includeHistoryAgents, setIncludeHistoryAgents: setIncludeHistoryAgents, selectedTrendAgents: selectedTrendAgents, setSelectedTrendAgents: setSelectedTrendAgents, selectedMetric: selectedMetric, setSelectedMetric: setSelectedMetric, eventList: eventList, addEvent: addEvent, deleteEvent: deleteEvent, targets: analysisSettings.targets }),
+                    showTrendExport && React.createElement(TrendExportDialog, { agents: exportAgents, defaultAgents: selectedTrendAgents, defaultViewType: viewType, defaultRange: activePeriod.range, lists: { weeks: allWeeks, months: allMonths, years: allYears }, labelOf: (vt, k) => vt === "weeks" ? formatWeekDisplay(k, (((cloudMasterStore.weeks || {})[k] || {}).periodLabel || "")) : vt === "months" ? formatMonthDisplay(k) : formatYearDisplay(k), defaultMetric: selectedMetric, onExport: exportTrendExcel, onClose: () => setShowTrendExport(false) }))),
                 activeTab === "detail" && (React.createElement(React.Fragment, null,
                     React.createElement(PageHeader, { title: "\u660E\u7D30\u67E5\u8A62", subtitle: `共 ${detailRows.length} 筆`, actions: [
                             React.createElement("select", { key: "mode", value: detailMode, onChange: e => { setDetailMode(e.target.value); setDetailKey(""); }, style: CRM.select },
